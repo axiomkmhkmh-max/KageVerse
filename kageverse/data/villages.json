@@ -1,0 +1,12 @@
+[
+ {"id":"konoha","weight":20,"n":{"fa":"کونوها","en":"Konohagakure"},"kage":{"fa":"هوکاگه (NPC)","en":"Hokage (NPC)"},"deputy":{"fa":"معاون هوکاگه (NPC)","en":"Hokage's Deputy (NPC)"},
+  "perks":{"xp_mult":1.05},"perk_text":{"fa":"۵٪ XP بیشتر","en":"+5% XP"}},
+ {"id":"suna","weight":20,"n":{"fa":"سوناگاکوره","en":"Sunagakure"},"kage":{"fa":"کازه‌کاگه (NPC)","en":"Kazekage (NPC)"},"deputy":{"fa":"معاون کازه‌کاگه (NPC)","en":"Kazekage's Deputy (NPC)"},
+  "perks":{"ryo_mult":1.08,"element_damage":{"wind":0.05}},"perk_text":{"fa":"۸٪ ریو بیشتر، ۵٪ آسیب باد","en":"+8% Ryo, +5% Wind damage"}},
+ {"id":"kiri","weight":20,"n":{"fa":"کیریگاکوره","en":"Kirigakure"},"kage":{"fa":"میزوکاگه (NPC)","en":"Mizukage (NPC)"},"deputy":{"fa":"معاون میزوکاگه (NPC)","en":"Mizukage's Deputy (NPC)"},
+  "perks":{"element_damage":{"water":0.08}},"perk_text":{"fa":"۸٪ آسیب آب","en":"+8% Water damage"}},
+ {"id":"iwa","weight":20,"n":{"fa":"ایواگاکوره","en":"Iwagakure"},"kage":{"fa":"تسوچیکاگه (NPC)","en":"Tsuchikage (NPC)"},"deputy":{"fa":"معاون تسوچیکاگه (NPC)","en":"Tsuchikage's Deputy (NPC)"},
+  "perks":{"stats_mult":{"def":1.06},"shop_discount":0.05},"perk_text":{"fa":"۶٪ دفاع، ۵٪ تخفیف فروشگاه","en":"+6% Defense, 5% shop discount"}},
+ {"id":"kumo","weight":20,"n":{"fa":"کوموگاکوره","en":"Kumogakure"},"kage":{"fa":"رایکاگه (NPC)","en":"Raikage (NPC)"},"deputy":{"fa":"معاون رایکاگه (NPC)","en":"Raikage's Deputy (NPC)"},
+  "perks":{"stats_mult":{"atk":1.05},"element_damage":{"lightning":0.05}},"perk_text":{"fa":"۵٪ حمله، ۵٪ آسیب برق","en":"+5% Attack, +5% Lightning damage"}}
+]

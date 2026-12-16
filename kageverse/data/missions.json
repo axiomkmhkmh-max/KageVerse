@@ -1,0 +1,12 @@
+[
+ {"id": "first_steps", "n": {"fa": "اولین قدم‌ها", "en": "First Steps"}, "level_req": 1, "duration_min": 5, "cooldown_min": 0, "once": true, "village": null, "reward": {"ryo": 150, "xp": 60, "items": {"soldier_pill_small": 2}, "jutsu": ["wind_palm"]}},
+ {"id": "patrol", "n": {"fa": "گشت دهکده", "en": "Village Patrol"}, "level_req": 1, "duration_min": 30, "cooldown_min": 60, "once": false, "village": null, "reward": {"ryo": 90, "xp": 70, "items": {}, "jutsu": []}},
+ {"id": "herbs", "n": {"fa": "جمع‌آوری گیاه", "en": "Herb Gathering"}, "level_req": 1, "duration_min": 60, "cooldown_min": 120, "once": false, "village": null, "reward": {"ryo": 60, "xp": 40, "items": {"soldier_pill_small": 2, "iron_ore": 2}, "jutsu": []}},
+ {"id": "delivery", "n": {"fa": "رساندن طومار", "en": "Scroll Delivery"}, "level_req": 5, "duration_min": 120, "cooldown_min": 240, "once": false, "village": null, "reward": {"ryo": 220, "xp": 200, "items": {"upgrade_stone": 1}, "jutsu": []}},
+ {"id": "escort", "n": {"fa": "اسکورت کاروان", "en": "Caravan Escort"}, "level_req": 10, "duration_min": 240, "cooldown_min": 480, "once": false, "village": null, "reward": {"ryo": 500, "xp": 600, "items": {"chakra_crystal": 1}, "jutsu": []}},
+ {"id": "konoha_duty", "n": {"fa": "نگهبانی کونوها", "en": "Konoha Guard Duty"}, "level_req": 8, "duration_min": 180, "cooldown_min": 720, "once": false, "village": "konoha", "reward": {"ryo": 400, "xp": 500, "items": {"chakra_crystal": 1}, "jutsu": []}},
+ {"id": "suna_duty", "n": {"fa": "کاروان سوناگاکوره", "en": "Suna Trade Caravan"}, "level_req": 8, "duration_min": 180, "cooldown_min": 720, "once": false, "village": "suna", "reward": {"ryo": 400, "xp": 500, "items": {"chakra_crystal": 1}, "jutsu": []}},
+ {"id": "kiri_duty", "n": {"fa": "گشت‌زنی مه کیری", "en": "Kiri Mist Patrol"}, "level_req": 8, "duration_min": 180, "cooldown_min": 720, "once": false, "village": "kiri", "reward": {"ryo": 400, "xp": 500, "items": {"chakra_crystal": 1}, "jutsu": []}},
+ {"id": "iwa_duty", "n": {"fa": "معدن ایواگاکوره", "en": "Iwa Mine Defense"}, "level_req": 8, "duration_min": 180, "cooldown_min": 720, "once": false, "village": "iwa", "reward": {"ryo": 400, "xp": 500, "items": {"chakra_crystal": 1}, "jutsu": []}},
+ {"id": "kumo_duty", "n": {"fa": "مرز کوموگاکوره", "en": "Kumo Border Watch"}, "level_req": 8, "duration_min": 180, "cooldown_min": 720, "once": false, "village": "kumo", "reward": {"ryo": 400, "xp": 500, "items": {"chakra_crystal": 1}, "jutsu": []}}
+]
