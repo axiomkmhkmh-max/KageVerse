@@ -1,0 +1,58 @@
+{
+ "cfg": {
+  "scale": {"hp": [60000, 1.35], "chakra": [3000, 1.1], "atk": [130, 1.12], "def": [80, 1.1], "spd": [35, 1.06],
+            "xp": [12000, 1.35], "ryo_lo": [6000, 1.3], "ryo_hi": [9000, 1.3], "level_req": [20, 6]},
+  "rules": {"slice_cap_pct": 0.08, "min_share": 0.005, "full_share": 0.05, "attempts_per_cycle": 3, "cooldown_min": 20,
+            "respawn_hours": 24, "seal_window_min": 30},
+  "enrage": {"hp_pct": 0.25, "atk_mult": 1.2},
+  "core_chance": 0.35,
+  "seal": {"base": 0.5, "per_level": 0.01, "min": 0.3, "max": 0.9, "max_tries": 2},
+  "extract_lock_hours": 3,
+  "train": {"ryo": 300, "gain": 3, "daily": 5, "cooldown_min": 30},
+  "battle_gain": 2, "battle_daily_cap": 20,
+  "power_base": 110, "power_growth": 0.12,
+  "elnames": {"fire": {"fa": "آتش", "en": "Fire"}, "water": {"fa": "آب", "en": "Water"}, "wind": {"fa": "باد", "en": "Wind"},
+              "lightning": {"fa": "برق", "en": "Lightning"}, "earth": {"fa": "خاک", "en": "Earth"}},
+  "element_effects": {
+   "fire": {"type": "burn", "chance": 0.6, "turns": 3, "value": 0.3, "target": "enemy"},
+   "water": {"type": "slow", "chance": 0.6, "turns": 2, "value": 0.3, "target": "enemy"},
+   "wind": {"type": "weaken", "chance": 0.6, "turns": 3, "value": 0.2, "target": "enemy"},
+   "lightning": {"type": "stun", "chance": 0.3, "turns": 1, "value": 0, "target": "enemy"},
+   "earth": {"type": "shield", "chance": 1.0, "turns": 2, "value": 0.35, "target": "self"}
+  },
+  "skills": [
+   {"n": {"fa": "نفس {name}", "en": "{name}'s Breath"}, "d": {"fa": "ضربه عنصری با افکت مخصوص بیجو.", "en": "An elemental strike with the beast's own effect."}, "power_mult": 0.6, "cost": 25, "cd": 3, "effect_by_element": true},
+   {"n": {"fa": "فرم چاکرایی {name}", "en": "{name}'s Chakra Form"}, "d": {"fa": "سرعت و چالاکی موقت به قیمت چاکرا.", "en": "A temporary burst of speed at a chakra price."}, "power": 0, "cost": 40, "cd": 6, "effect": {"type": "haste", "chance": 1.0, "turns": 3, "value": 0.25, "target": "self"}},
+   {"n": {"fa": "ویرانی {name}", "en": "{name}'s Ruin"}, "d": {"fa": "ضربه مهلک با نفوذ در دفاع و هزینه جان.", "en": "A deadly strike that pierces defense and costs HP."}, "power_mult": 1.5, "cost": 60, "cd": 5, "pierce": 0.3, "hp_cost": 0.08, "effect_by_element": true}
+  ],
+  "boss_skills": [
+   {"id": "maul", "n": {"fa": "ضربه ویرانگر", "en": "Ravaging Strike"}, "power_mult": 1.0, "cost": 0, "cd": 2},
+   {"id": "nature", "n": {"fa": "خشم {el}", "en": "{el} Wrath"}, "power_mult": 1.8, "cost": 60, "cd": 4, "element": true, "effect_by_element": true},
+   {"id": "roar", "n": {"fa": "غرش", "en": "Roar"}, "power": 0, "cost": 80, "cd": 7, "effect": {"type": "weaken", "chance": 1.0, "turns": 3, "value": 0.25, "target": "enemy"}}
+  ],
+  "boss_ai": ["roar", "nature", "maul"],
+  "boss_drops": [
+   {"item": "chakra_essence", "chance": 1.0, "min": 1, "max": 3},
+   {"item": "binding_seal", "chance": 0.25, "min": 1, "max": 1},
+   {"item": "upgrade_stone_adv", "chance": 0.5, "min": 1, "max": 3},
+   {"item": "extraction_scroll", "chance": 0.1, "min": 1, "max": 1}
+  ],
+  "stages": [
+   {"id": "control", "n": {"fa": "کنترل اولیه چاکرا", "en": "Initial Chakra Control"}, "bonus": {"regen_mult": 1.1, "hp_mult": 1.03}, "skills": []},
+   {"id": "limited", "n": {"fa": "استفاده محدود از قدرت", "en": "Limited Use of Power"}, "req": {"mastery": 10, "ryo": 3000, "items": {"chakra_essence": 3}}, "level_offset": 0, "bonus": {"atk_mult": 1.03, "chakra_mult": 1.05}, "skills": [0]},
+   {"id": "form", "n": {"fa": "فرم چاکرایی", "en": "Chakra Form"}, "req": {"mastery": 30, "ryo": 12000, "items": {"chakra_essence": 8}}, "level_offset": 8, "bonus": {"atk_mult": 1.05, "hp_mult": 1.05, "chakra_mult": 1.05}, "skills": [0, 1]},
+   {"id": "mastery", "n": {"fa": "تسلط پیشرفته", "en": "Advanced Mastery"}, "req": {"mastery": 70, "ryo": 40000, "items": {"chakra_essence": 20, "core": 1}}, "level_offset": 16, "bonus": {"atk_mult": 1.06, "hp_mult": 1.05, "dodge": 0.02}, "skills": [0, 1, 2]}
+  ]
+ },
+ "list": [
+  {"id": "dune_howler", "tier": 1, "element": "earth", "n": {"fa": "زوزه‌گر تپه‌ها", "en": "Dune Howler"}, "loc": {"fa": "بیابان بی‌پایان", "en": "The Endless Dunes"}},
+  {"id": "azure_lynx", "tier": 2, "element": "fire", "n": {"fa": "سیاه‌گوش آبی‌شعله", "en": "Azure Flame Lynx"}, "loc": {"fa": "جنگل سوخته", "en": "The Scorched Woods"}},
+  {"id": "tide_tortoise", "tier": 3, "element": "water", "n": {"fa": "لاک‌پشت جزرومد", "en": "Tide Tortoise"}, "loc": {"fa": "خلیج مه‌آلود", "en": "The Misty Bay"}},
+  {"id": "magma_ape", "tier": 4, "element": "earth", "n": {"fa": "میمون گدازه", "en": "Magma Ape"}, "loc": {"fa": "دهانه آتشفشان", "en": "The Volcano Mouth"}},
+  {"id": "gale_stallion", "tier": 5, "element": "wind", "n": {"fa": "اسب طوفانی", "en": "Gale Stallion"}, "loc": {"fa": "دشت بادها", "en": "The Windswept Plains"}},
+  {"id": "reef_leviathan", "tier": 6, "element": "water", "n": {"fa": "لویاتان صخره‌ای", "en": "Reef Leviathan"}, "loc": {"fa": "اعماق دریا", "en": "The Deep Reef"}},
+  {"id": "storm_roc", "tier": 7, "element": "lightning", "n": {"fa": "عقاب توفان", "en": "Storm Roc"}, "loc": {"fa": "قله‌های رعدخیز", "en": "The Thunder Peaks"}},
+  {"id": "thunder_ox", "tier": 8, "element": "lightning", "n": {"fa": "گاو تندر", "en": "Thunder Ox"}, "loc": {"fa": "دره طوفان‌زده", "en": "The Stormcut Valley"}},
+  {"id": "aurum_wolf", "tier": 9, "element": "fire", "n": {"fa": "گرگ زرین", "en": "Aurum Wolf"}, "loc": {"fa": "معبد طلایی قدیم", "en": "The Gilded Shrine"}}
+ ]
+}

@@ -28,6 +28,78 @@ CREATE TABLE logs(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, cha
 CREATE TABLE schema_version(v INTEGER NOT NULL);
 """
 
+# Phase 2 (power systems) + phase 3 (social / competitive). Additive only: phase-1 data is preserved.
+SCHEMA_V2 = """
+ALTER TABLE characters ADD COLUMN rogue INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE characters ADD COLUMN traitor INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE characters ADD COLUMN rogue_ts INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE characters ADD COLUMN strikes INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE characters ADD COLUMN band_id INTEGER;
+
+-- hereditary eye progression
+CREATE TABLE char_eye(char_id INTEGER PRIMARY KEY REFERENCES characters(id), stage INTEGER NOT NULL DEFAULT 0,
+  pattern TEXT, updated_at INTEGER NOT NULL);
+-- great beast hosts: one beast per character, one host per beast
+CREATE TABLE char_beast(char_id INTEGER PRIMARY KEY REFERENCES characters(id), beast_id TEXT NOT NULL,
+  stage INTEGER NOT NULL DEFAULT 0, mastery INTEGER NOT NULL DEFAULT 0, sealed_at INTEGER NOT NULL);
+CREATE UNIQUE INDEX ux_beast_host ON char_beast(beast_id);
+-- world bosses (great beasts + legendary bosses): shared HP pool
+CREATE TABLE world_bosses(boss_id TEXT PRIMARY KEY, kind TEXT NOT NULL, status TEXT NOT NULL, hp INTEGER NOT NULL,
+  max_hp INTEGER NOT NULL, cycle INTEGER NOT NULL DEFAULT 0, spawn_at INTEGER NOT NULL, ends_at INTEGER);
+CREATE TABLE raid_dmg(boss_id TEXT NOT NULL, cycle INTEGER NOT NULL, char_id INTEGER NOT NULL,
+  dmg INTEGER NOT NULL DEFAULT 0, attempts INTEGER NOT NULL DEFAULT 0, last_hit INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY(boss_id,cycle,char_id));
+-- one claim-once reward box for bosses, wars, seasons
+CREATE TABLE rewards_box(id INTEGER PRIMARY KEY AUTOINCREMENT, char_id INTEGER NOT NULL, source TEXT NOT NULL,
+  payload TEXT NOT NULL, created_at INTEGER NOT NULL, claimed INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX ix_box_char ON rewards_box(char_id,claimed);
+
+-- PvP
+CREATE TABLE seasons(id INTEGER PRIMARY KEY AUTOINCREMENT, start_ts INTEGER NOT NULL, end_ts INTEGER NOT NULL,
+  status TEXT NOT NULL);
+CREATE TABLE pvp_rating(char_id INTEGER NOT NULL, season_id INTEGER NOT NULL, rating INTEGER NOT NULL,
+  wins INTEGER NOT NULL DEFAULT 0, losses INTEGER NOT NULL DEFAULT 0, draws INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY(char_id,season_id));
+CREATE TABLE pvp_challenges(id INTEGER PRIMARY KEY AUTOINCREMENT, from_id INTEGER NOT NULL, to_id INTEGER NOT NULL,
+  status TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL);
+CREATE TABLE pvp_battles(id INTEGER PRIMARY KEY AUTOINCREMENT, a_id INTEGER NOT NULL, b_id INTEGER NOT NULL,
+  kind TEXT NOT NULL, ref_id INTEGER, state TEXT NOT NULL, status TEXT NOT NULL, turn INTEGER NOT NULL DEFAULT 0,
+  pending TEXT NOT NULL DEFAULT '{}', deadline INTEGER NOT NULL, season_id INTEGER, winner INTEGER,
+  delta TEXT, started_at INTEGER NOT NULL, ended_at INTEGER);
+CREATE INDEX ix_pvp_active ON pvp_battles(status,deadline);
+
+-- village government
+CREATE TABLE village_state(village_id TEXT PRIMARY KEY, treasury INTEGER NOT NULL DEFAULT 0 CHECK(treasury>=0),
+  kage_id INTEGER, term_end INTEGER, laws TEXT NOT NULL DEFAULT '[]');
+CREATE TABLE village_roles(char_id INTEGER PRIMARY KEY, village_id TEXT NOT NULL, role TEXT NOT NULL, since INTEGER NOT NULL);
+CREATE TABLE elections(id INTEGER PRIMARY KEY AUTOINCREMENT, village_id TEXT NOT NULL, status TEXT NOT NULL,
+  start_ts INTEGER NOT NULL, end_ts INTEGER NOT NULL, winner_id INTEGER);
+CREATE TABLE candidates(election_id INTEGER NOT NULL, char_id INTEGER NOT NULL, PRIMARY KEY(election_id,char_id));
+CREATE TABLE votes(election_id INTEGER NOT NULL, voter_id INTEGER NOT NULL, cand_id INTEGER NOT NULL,
+  PRIMARY KEY(election_id,voter_id));
+CREATE TABLE village_missions(id INTEGER PRIMARY KEY AUTOINCREMENT, village_id TEXT NOT NULL, type_id TEXT NOT NULL,
+  ryo INTEGER NOT NULL, xp INTEGER NOT NULL, slots INTEGER NOT NULL, taken INTEGER NOT NULL DEFAULT 0,
+  level_req INTEGER NOT NULL DEFAULT 1, duration_min INTEGER NOT NULL, created_by INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open', created_at INTEGER NOT NULL);
+CREATE TABLE village_mission_runs(mission_id INTEGER NOT NULL, char_id INTEGER NOT NULL, ready_at INTEGER NOT NULL,
+  claimed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(mission_id,char_id));
+
+-- wars (village vs village, band vs village)
+CREATE TABLE wars(id INTEGER PRIMARY KEY AUTOINCREMENT, att_type TEXT NOT NULL, att_id TEXT NOT NULL, def_id TEXT NOT NULL,
+  status TEXT NOT NULL, declared_at INTEGER NOT NULL, start_ts INTEGER NOT NULL, end_ts INTEGER NOT NULL,
+  att_score INTEGER NOT NULL DEFAULT 0, def_score INTEGER NOT NULL DEFAULT 0, winner TEXT, declared_by INTEGER,
+  stake INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE war_members(war_id INTEGER NOT NULL, char_id INTEGER NOT NULL, side TEXT NOT NULL,
+  fights INTEGER NOT NULL DEFAULT 0, points INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(war_id,char_id));
+
+-- outlaw bands
+CREATE TABLE bands(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL COLLATE NOCASE UNIQUE, leader_id INTEGER NOT NULL,
+  treasury INTEGER NOT NULL DEFAULT 0 CHECK(treasury>=0), points INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active');
+CREATE TABLE band_invites(band_id INTEGER NOT NULL, char_id INTEGER NOT NULL, created_at INTEGER NOT NULL,
+  PRIMARY KEY(band_id,char_id));
+"""
+
 class Database:
     def __init__(self, path=":memory:"):
         self.conn = sqlite3.connect(path, isolation_level=None, check_same_thread=False)
@@ -44,6 +116,10 @@ class Database:
         if not has:
             self.conn.executescript(SCHEMA_V1)
             self.conn.execute("INSERT INTO schema_version VALUES(1)")
+        v = self.conn.execute("SELECT v FROM schema_version").fetchone()[0]
+        if v < 2:
+            self.conn.executescript(SCHEMA_V2)
+            self.conn.execute("UPDATE schema_version SET v=2")
 
     @contextmanager
     def tx(self):

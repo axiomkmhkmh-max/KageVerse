@@ -1,0 +1,51 @@
+{
+ "village": {
+  "elite_level": 25, "kage_min_level": 40, "kage_min_rating": 900, "election_hours": 24, "term_days": 14,
+  "candidate_fee": 5000, "vote_min_level": 10, "vote_min_age_h": 12, "strike_limit": 3,
+  "treason_min_level": 30, "treason_cooldown_h": 6, "treason_dethrones": true, "max_commanders": 3, "deputy_min_level": 30,
+  "donate_min": 100, "defect_cost": {"ryo": 20000, "items": {"pardon_writ": 1}}, "defect_lock_h": 24, "traitor_lock_days": 7,
+  "tax_sources": ["mission:", "battle:"],
+  "roles": {
+   "kage": {"rank": 5, "perms": ["law", "appoint", "expel", "strike", "treasury", "announce", "war"]},
+   "deputy": {"rank": 4, "perms": ["appoint_commander", "expel", "strike", "announce", "war"]},
+   "commander": {"rank": 3, "perms": ["announce", "strike"]},
+   "elite": {"rank": 2, "perms": []},
+   "ninja": {"rank": 1, "perms": []}
+  },
+  "laws": [
+   {"id": "no_inner_pvp"}, {"id": "war_service"},
+   {"id": "tax_5", "group": "tax", "tax": 0.05}, {"id": "tax_10", "group": "tax", "tax": 0.10}, {"id": "tax_15", "group": "tax", "tax": 0.15}
+  ],
+  "mission_types": [
+   {"id": "patrol", "n": {"fa": "گشت مرزی", "en": "Border Patrol"}, "duration_min": 30, "level_req": 5, "xp_per_ryo": 0.8},
+   {"id": "escort", "n": {"fa": "اسکورت مقامات", "en": "Dignitary Escort"}, "duration_min": 60, "level_req": 15, "xp_per_ryo": 1.0},
+   {"id": "supply", "n": {"fa": "تأمین محموله", "en": "Supply Run"}, "duration_min": 120, "level_req": 25, "xp_per_ryo": 1.2}
+  ],
+  "mission_limits": {"min_ryo": 100, "max_ryo": 20000, "max_slots": 10, "max_open": 5}
+ },
+ "war": {
+  "prep_hours": 6, "duration_hours": 48, "declare_cost": 20000, "band_declare_cost": 15000, "prize_mult": 2.0, "min_level": 15,
+  "max_participants": 30, "max_fights": 15, "pair_daily": 2, "pair_cooldown_days": 3, "win_points": 10, "level_bonus_cap": 5,
+  "min_fights_reward": 1,
+  "rewards": {"win": {"ryo": 6000, "xp": 4000}, "lose": {"ryo": 600, "xp": 400}, "draw": {"ryo": 2500, "xp": 1500}}
+ },
+ "pvp": {
+  "min_level": 5, "challenge_expire_s": 600, "turn_secs": 120, "afk_limit": 3, "skill_power_cap": 200,
+  "start_rating": 1000, "k": 32, "pair_daily": 3, "daily_rated": 20, "max_pending": 3,
+  "season_days": 14, "min_matches": 5, "reset_keep": 0.5,
+  "win": {"ryo": 150, "xp": 120}, "daily_rewards": 10,
+  "tiers": [
+   {"top": 1, "ryo": 50000, "xp": 20000, "items": {"ember_shard": 3, "prism_catalyst": 1}},
+   {"top": 3, "ryo": 30000, "xp": 12000, "items": {"ember_shard": 2}},
+   {"top": 10, "ryo": 15000, "xp": 6000, "items": {"ember_shard": 1}},
+   {"top": 50, "ryo": 5000, "xp": 2000, "items": {}}
+  ],
+  "tier_items": ["ember_shard", "prism_catalyst"]
+ },
+ "band": {
+  "max_bands": 2, "max_members": 5, "join_level": 30, "name_min": 3, "name_max": 18,
+  "create": {"level": 40, "ryo": 50000, "items": {"covenant_seal": 1}},
+  "mission_cut": 0.15, "invite_expire_h": 24,
+  "heist": {"cooldown_h": 6, "base": 0.45, "per_level": 0.01, "min": 0.15, "max": 0.75, "loot_pct": 0.15, "loot_cap": 50000, "band_cut": 0.2, "fail_penalty": 5000}
+ }
+}

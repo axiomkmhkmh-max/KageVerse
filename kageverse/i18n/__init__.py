@@ -8,8 +8,12 @@ class _Safe(dict):
     def __missing__(self, k): return "{" + k + "}"
 
 def strings(lang):
+    """Base language file + the phase 2/3 extension file (same placeholders in every language)."""
     if lang not in _CACHE:
-        _CACHE[lang] = json.loads((_DIR / f"{lang}.json").read_text(encoding="utf-8"))
+        d = json.loads((_DIR / f"{lang}.json").read_text(encoding="utf-8"))
+        extra = _DIR / f"{lang}_p23.json"
+        if extra.exists(): d.update(json.loads(extra.read_text(encoding="utf-8")))
+        _CACHE[lang] = d
     return _CACHE[lang]
 
 def t(lang, key, **kw):

@@ -13,13 +13,75 @@ class Content:
     def __init__(self, data_dir=None):
         d = Path(data_dir) if data_dir else DATA_DIR
         L = lambda n: json.loads((d / n).read_text(encoding="utf-8"))
+        O = lambda n, default: L(n) if (d / n).exists() else default
         self.settings = L("settings.json")
+        self.langs = self.settings["languages"]
         self.races = {x["id"]: x for x in L("races.json")}
         self.villages = {x["id"]: x for x in L("villages.json")}
         self.jutsu = {x["id"]: x for x in L("jutsu.json")}
         self.items = {x["id"]: x for x in L("items.json")}
         self.enemies = {x["id"]: x for x in L("enemies.json")}
         self.missions = {x["id"]: x for x in L("missions.json")}
+        # ---- phase 2 / 3 extension files (all optional) ----------------------------------------
+        self.jutsu.update({x["id"]: x for x in O("jutsu_p2.json", [])})
+        self.items.update({x["id"]: x for x in O("items_p2.json", [])})
+        self.missions.update({x["id"]: x for x in O("missions_p2.json", [])})
+        self.abilities = O("abilities.json", {})
+        self.eyes = O("eyes.json", {"race": None, "stages": [], "patterns": {}})
+        bj = O("beasts.json", {"cfg": {}, "list": []})
+        self.beast_cfg = bj["cfg"]
+        self.beasts = {x["id"]: x for x in bj["list"]}
+        lg = O("legends.json", {"cfg": {}, "list": []})
+        self.legend_cfg = lg["cfg"]
+        self.legends = {x["id"]: x for x in lg["list"]}
+        self.social = O("social.json", {})
+        self._build_beasts()
+        self.worldbosses = self._build_worldbosses()
+
+    # ---- derived content ---------------------------------------------------------------------
+    def _build_beasts(self):
+        """Beast cores (items) and beast-power skills are generated from compact data."""
+        cfg = self.beast_cfg
+        for b in self.beasts.values():
+            self.items["core_" + b["id"]] = {
+                "id": "core_" + b["id"], "type": "rare", "rarity": "legendary", "value": 12000, "shop": None,
+                "slot": None, "stats": {}, "min_level": 1, "effect": {},
+                "n": {l: ("هسته " if l == "fa" else "") + b["n"][l] + ("" if l == "fa" else " Core") for l in self.langs}}
+            t = b["tier"]
+            for k, tpl in enumerate(cfg.get("skills", [])):
+                power = int(tpl.get("power", cfg["power_base"] * tpl.get("power_mult", 0) * (1 + cfg["power_growth"] * (t - 1))))
+                eff = tpl.get("effect") or (dict(cfg["element_effects"][b["element"]]) if tpl.get("effect_by_element") else None)
+                self.abilities["bs_%s_%d" % (b["id"], k)] = {
+                    "n": {l: tpl["n"][l].replace("{name}", b["n"][l]) for l in self.langs},
+                    "d": tpl["d"], "power": power, "cost": tpl["cost"], "cd": tpl["cd"],
+                    "element": b["element"] if power > 0 else None, "effect": eff,
+                    "pierce": tpl.get("pierce", 0.0), "hp_cost": tpl.get("hp_cost", 0.0), "drain": tpl.get("drain", 0.0)}
+
+    def _build_worldbosses(self):
+        wb = {}
+        cfg = self.beast_cfg
+        for b in self.beasts.values():
+            t = b["tier"]; sc = cfg["scale"]
+            g = lambda k: int(sc[k][0] * sc[k][1] ** (t - 1))
+            elname = cfg["elnames"][b["element"]]
+            skills = {}
+            for s in cfg["boss_skills"]:
+                power = int(s.get("power", cfg["power_base"] * s.get("power_mult", 0) * (1 + cfg["power_growth"] * (t - 1))))
+                eff = s.get("effect") or (dict(cfg["element_effects"][b["element"]]) if s.get("effect_by_element") else None)
+                skills[s["id"]] = {"n": {l: s["n"][l].replace("{el}", elname[l]) for l in self.langs},
+                                   "power": power, "cost": s["cost"], "cd": s["cd"],
+                                   "element": b["element"] if s.get("element") else None, "effect": eff}
+            wb[b["id"]] = {
+                "id": b["id"], "kind": "beast", "n": b["n"], "element": b["element"], "tier": t,
+                "d": {l: ("ابرحیوان عنصر " + elname["fa"]) if l == "fa" else ("Great Beast of " + elname["en"]) for l in self.langs},
+                "location": b["loc"], "level_req": int(sc["level_req"][0] + sc["level_req"][1] * (t - 1)),
+                "stats": {k: g(k) for k in ("hp", "chakra", "atk", "def", "spd")}, "skills": skills, "ai": list(cfg["boss_ai"]),
+                "enrage": cfg.get("enrage"), "reward": {"xp": g("xp"), "ryo": [g("ryo_lo"), g("ryo_hi")]},
+                "drops": list(cfg["boss_drops"]) + [{"item": "core_" + b["id"], "chance": cfg.get("core_chance", 0.35), "min": 1, "max": 1}],
+                "rules": {**cfg["rules"], **b.get("rules", {})}}
+        for e in self.legends.values():
+            wb[e["id"]] = {**e, "kind": "legend", "rules": {**self.legend_cfg["rules"], **e.get("rules", {})}}
+        return wb
 
     def validate(self):
         """Returns a list of data problems (empty = consistent)."""
@@ -60,4 +122,36 @@ class Content:
         for lv in self.settings["upgrade"]["levels"]:
             for it in lv["mats"]:
                 if it not in self.items: p.append("upgrade mat " + it)
+        # ---- phase 2 / 3 -------------------------------------------------------------------
+        for aid, a in self.abilities.items():
+            chk_loc(a["n"], "ability " + aid); chk_loc(a["d"], "ability desc " + aid)
+            if a.get("element") and a["element"] not in el: p.append("ability element " + aid)
+        def chk_req(req, where):
+            for it in req.get("items", {}):
+                if it not in self.items and it != "core": p.append(f"{where}: item {it}")
+            for j in req.get("jutsu", []):
+                if j not in self.jutsu: p.append(f"{where}: jutsu {j}")
+            for m in req.get("missions", []):
+                if m not in self.missions: p.append(f"{where}: mission {m}")
+        for s in self.eyes["stages"]:
+            chk_loc(s["n"], "eye stage " + s["id"]); chk_loc(s["d"], "eye stage desc " + s["id"]); chk_req(s["req"], "eye " + s["id"])
+            for a in s.get("abilities", []):
+                if a not in self.abilities: p.append(f"eye ability {a}")
+        for pid, pt in self.eyes["patterns"].items():
+            chk_loc(pt["n"], "pattern " + pid); chk_loc(pt["d"], "pattern desc " + pid); chk_req(pt["req"], "pattern " + pid)
+            for a in pt["abilities"]:
+                if a not in self.abilities: p.append(f"pattern ability {a}")
+        for st in self.beast_cfg.get("stages", []):
+            chk_loc(st["n"], "beast stage " + st["id"]); chk_req(st.get("req", {}), "beast stage " + st["id"])
+        for b in self.beasts.values():
+            chk_loc(b["n"], "beast " + b["id"]); chk_loc(b["loc"], "beast loc " + b["id"])
+            if b["element"] not in el: p.append("beast element " + b["id"])
+        for w in self.worldbosses.values():
+            chk_loc(w["n"], "boss " + w["id"])
+            for d in w["drops"]:
+                if d["item"] not in self.items: p.append(f"drop {d['item']} in {w['id']}")
+            for s in w["ai"]:
+                if s not in w["skills"]: p.append(f"ai skill {s} in {w['id']}")
+        for a in set(self.social.get("pvp", {}).get("tier_items", [])):
+            if a not in self.items: p.append("pvp tier item " + a)
         return p
