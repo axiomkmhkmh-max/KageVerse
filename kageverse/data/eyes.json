@@ -1,0 +1,28 @@
+{
+ "race": "uchiha",
+ "crit_cap": 0.4,
+ "stages": [
+  {"id": "awakened", "n": {"fa": "چشم خاکستری", "en": "Cinder Eye"}, "d": {"fa": "نخستین بیداری خاندان: دید دقیق‌تر و ضربه بحرانی بیشتر.", "en": "The clan's first awakening: sharper sight and more crits."},
+   "req": {"level": 8, "age": 13, "ryo": 2000, "items": {"ember_shard": 1}, "missions": ["eye_trial_1"]},
+   "bonus": {"crit": 0.02}, "abilities": ["eye_read"]},
+  {"id": "twin", "n": {"fa": "چشم خاکستری دونشانه", "en": "Twin-Mark Cinder Eye"}, "d": {"fa": "جاخالی و بحرانی بیشتر؛ امکان بازتاب ضربات.", "en": "More dodge and crits; can reflect blows."},
+   "req": {"level": 18, "age": 15, "ryo": 6000, "items": {"ember_shard": 2}, "missions": ["eye_trial_2"]},
+   "bonus": {"crit": 0.02, "dodge": 0.02}, "abilities": ["eye_foresight"]},
+  {"id": "tri", "n": {"fa": "چشم خاکستری سه‌نشانه", "en": "Tri-Mark Cinder Eye"}, "d": {"fa": "تسلط کامل بر حرکات دشمن و تضعیف حمله‌ها.", "en": "Full command of enemy motion; weakens attacks."},
+   "req": {"level": 30, "age": 16, "ryo": 15000, "items": {"ember_shard": 3, "chakra_crystal": 2}, "jutsu": ["ember_trial_art"], "missions": ["eye_trial_3"]},
+   "bonus": {"crit": 0.02, "dodge": 0.02, "atk_mult": 1.04}, "abilities": ["eye_mirror"]},
+  {"id": "prism", "needs_pattern": true, "n": {"fa": "چشم منشوری", "en": "Prism Eye"}, "d": {"fa": "الگوی اختصاصی با دو توانایی منحصربه‌فرد؛ هزینه‌ی جان دارد.", "en": "A unique pattern with two exclusive abilities; costs HP to use."},
+   "req": {"level": 45, "age": 18, "ryo": 40000, "items": {"ember_shard": 5, "prism_catalyst": 1}, "missions": ["eye_trial_4"]},
+   "bonus": {"crit": 0.03, "atk_mult": 1.05}, "abilities": []},
+  {"id": "eternal", "eternal": true, "n": {"fa": "چشم منشوری ابدی", "en": "Eternal Prism Eye"}, "d": {"fa": "هزینه‌ی جان توانایی‌ها برداشته می‌شود و کول‌داون‌ها کوتاه‌تر می‌شوند.", "en": "Ability HP costs vanish and cooldowns shorten."},
+   "req": {"level": 60, "age": 22, "ryo": 120000, "items": {"eternal_core": 1, "prism_catalyst": 2}},
+   "bonus": {"crit": 0.02, "atk_mult": 1.05, "dodge": 0.02}, "abilities": []}
+ ],
+ "patterns": {
+  "dusk": {"n": {"fa": "الگوی گرگ‌ومیش", "en": "Dusk Pattern"}, "d": {"fa": "سکوت دشمن و آتش سنگین.", "en": "Silence the enemy and burn them down."}, "req": {"items": {"dusk_sigil": 1}}, "abilities": ["dusk_veil", "dusk_blaze"]},
+  "storm": {"n": {"fa": "الگوی توفان", "en": "Storm Pattern"}, "d": {"fa": "برش نفوذکننده و ضربه رعد.", "en": "Armor-piercing cuts and stunning thunder."}, "req": {"items": {"storm_sigil": 1}}, "abilities": ["storm_edge", "storm_verdict"]},
+  "rift": {"n": {"fa": "الگوی شکاف", "en": "Rift Pattern"}, "d": {"fa": "ناپایداری و جذب جان.", "en": "Evasion and life drain."}, "req": {"items": {"rift_sigil": 1}}, "abilities": ["rift_shift", "rift_strike"]},
+  "sovereign": {"n": {"fa": "الگوی فرمانروا", "en": "Sovereign Pattern"}, "d": {"fa": "قدرت خالص و حصار دفاعی.", "en": "Raw power and a defensive rampart."}, "req": {"items": {"sovereign_sigil": 1}}, "abilities": ["sov_crush", "sov_rampart"]},
+  "mirror": {"n": {"fa": "الگوی آینه", "en": "Mirror Pattern"}, "d": {"fa": "کنترل و تجدید قوا.", "en": "Control and renewal."}, "req": {"items": {"mirror_sigil": 1}}, "abilities": ["mirror_bind", "mirror_renew"]}
+ }
+}
