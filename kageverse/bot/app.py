@@ -1,17 +1,20 @@
 """Thin aiogram 3 adapter: renders controller Screens. All game logic lives in services/ui.controller.
-Inline keyboards only; panels are edited in place; one lock per user serializes clicks."""
+Inline keyboards only; panels are edited in place; one lock per user serializes clicks.
+Cross-player notifications (`screen.notify`) and the PvP round-deadline sweep are pushed from here."""
 import asyncio, io, logging, os
 from collections import defaultdict
 from aiogram import Bot, Dispatcher
-from aiogram.exceptions import TelegramBadRequest
+from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError
 from aiogram.filters import CommandStart, Command
 from aiogram.types import (CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, InputMediaPhoto,
                            BufferedInputFile, Message)
 from ..game import Game
-from ..ui.controller import Controller, Screen
+from ..ui.controller import Screen
+from ..ui.phase23 import Controller23
 
 log = logging.getLogger("kageverse")
 LOCKS = defaultdict(asyncio.Lock)
+SWEEP_SECONDS = 20
 
 def markup(screen: Screen):
     return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=b.text, callback_data=b.data) for b in row] for row in screen.buttons])
@@ -35,8 +38,21 @@ async def edit(cb: CallbackQuery, s: Screen):
     except TelegramBadRequest as e:
         if "message is not modified" not in str(e): raise
 
+async def push(bot: Bot, user_id: int, s: Screen):
+    """Delivers a notification screen to another player (private chat id == user id)."""
+    if s.text is None: return
+    try:
+        if s.image: await bot.send_photo(user_id, BufferedInputFile(s.image, "card.png"), caption=caption(s), reply_markup=markup(s))
+        else: await bot.send_message(user_id, s.text, reply_markup=markup(s))
+    except (TelegramForbiddenError, TelegramBadRequest) as e:
+        log.info("notify failed for %s: %s", user_id, e)
+
+async def deliver(bot: Bot, s: Screen):
+    for uid, scr in getattr(s, "notify", []) or []:
+        await push(bot, uid, scr)
+
 def build(db_path, token, admin_ids):
-    game = Game(db_path); ui = Controller(game, admin_ids=admin_ids)
+    game = Game(db_path); ui = Controller23(game, admin_ids=admin_ids)
     bot = Bot(token); dp = Dispatcher()
 
     @dp.message()
@@ -45,6 +61,7 @@ def build(db_path, token, admin_ids):
         async with LOCKS[m.from_user.id]:
             s = await asyncio.to_thread(ui.handle_command, m.from_user.id, m.from_user.username, m.text or "")
             await send(m, s)
+        await deliver(bot, s)
 
     @dp.callback_query()
     async def on_cb(cb: CallbackQuery):
@@ -52,6 +69,20 @@ def build(db_path, token, admin_ids):
             s = await asyncio.to_thread(ui.handle_callback, cb.from_user.id, cb.from_user.username, cb.data or "")
             await cb.answer(s.alert, show_alert=bool(s.alert) and s.text is None)
             if s.text is not None: await edit(cb, s)
+        await deliver(bot, s)
+
+    async def sweeper():
+        """Resolves overdue PvP rounds (AFK handling) and tells both players."""
+        while True:
+            await asyncio.sleep(SWEEP_SECONDS)
+            try:
+                for uid, scr in await asyncio.to_thread(ui.sweep): await push(bot, uid, scr)
+            except Exception:
+                log.exception("sweep failed")
+
+    @dp.startup()
+    async def on_start():
+        asyncio.create_task(sweeper())
     return bot, dp
 
 async def main():
