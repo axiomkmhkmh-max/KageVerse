@@ -57,23 +57,35 @@ class CombatService:
     def state(self, battle):
         return json.loads(battle["state"])
 
+    def player_unit(self, ch, hp=None, chakra=None, uid="player", team=0):
+        """Builds a combat unit for a character: learned jutsu + eye/beast abilities. Shared by PvE, raids and PvP."""
+        g = self.g; cid = ch["id"]; d = g.chars.derive(ch)
+        skills = {}
+        for jid in g.jutsu.learned(cid):
+            j = g.content.jutsu[jid]
+            skills[jid] = {"n": j["n"], "power": j["power"], "cost": j["cost"], "cd": j["cd"],
+                           "element": j["element"], "effect": j["effect"]}
+        eternal = g.eyes.eternal(cid)
+        for aid in g.eyes.abilities(cid) + g.beasts.abilities(cid):
+            a = g.content.abilities[aid]
+            sk = {k: a.get(k) for k in ("n", "power", "cost", "cd", "element", "effect")}
+            sk["pierce"] = a.get("pierce", 0.0); sk["drain"] = a.get("drain", 0.0); sk["hp_cost"] = a.get("hp_cost", 0.0)
+            if eternal and not aid.startswith("bs_"):
+                sk["hp_cost"] = 0.0; sk["cd"] = max(1, sk["cd"] - 1)
+            skills[aid] = sk
+        return engine.make_unit(uid, ch["name"], team, d, skills, human=True, affinity=d["affinity"],
+                                elem_bonus=d["elem_bonus"], crit=d["crit"], dodge_bonus=d["dodge_bonus"],
+                                hp=ch["hp"] if hp is None else hp, chakra=ch["chakra"] if chakra is None else chakra)
+
     def start(self, user_id, eid):
         cid = self.g.chars.require_active(user_id)["id"]
         with self.g.db.tx() as db:
             ch = self.g.chars.refresh(cid)
-            if self.active(cid): raise GameError("already_in_battle")
+            if self.active(cid) or self.g.pvp.active(cid): raise GameError("already_in_battle")
             reason, p = self.g.bosses.availability(cid, eid)
             if reason: raise GameError(reason, **p)
-            d = self.g.chars.derive(ch); e = self.g.bosses.d(eid)
-            skills = {}
-            for jid in self.g.jutsu.learned(cid):
-                j = self.g.content.jutsu[jid]
-                skills[jid] = {"n": j["n"], "power": j["power"], "cost": j["cost"], "cd": j["cd"],
-                               "element": j["element"], "effect": j["effect"]}
-            pu = engine.make_unit("player", ch["name"], 0, d, skills, human=True, affinity=d["affinity"],
-                                  elem_bonus=d["elem_bonus"], crit=d["crit"], dodge_bonus=d["dodge_bonus"],
-                                  hp=ch["hp"], chakra=ch["chakra"])
-            st = engine.new_state([pu, self.g.bosses.build_unit(e)], self.g.cfg["combat"], "player")
+            e = self.g.bosses.d(eid)
+            st = engine.new_state([self.player_unit(ch), self.g.bosses.build_unit(e)], self.g.cfg["combat"], "player")
             self.g.bosses.use_attempt(cid, eid)
             cur = db.run("INSERT INTO battles(char_id,kind,enemy_id,state,status,started_at) VALUES(?,?,?,?,'active',?)",
                          (cid, e["kind"], eid, json.dumps(st), self.g.now()))
@@ -108,6 +120,8 @@ class CombatService:
                 engine.validate(st, "player", a)
             except CombatError as e:
                 raise GameError(e.code, **e.params)
+            if a["type"] == "skill" and str(a.get("skill", "")).startswith("bs_"):
+                st.setdefault("flags", {})["beast"] = True      # beast power used -> mastery on finish
             ev = engine.step(st, {"player": a}, self.g.rng)
             if st["status"] != "active":
                 return self._finish(b, st, st["status"], ev)
@@ -123,12 +137,20 @@ class CombatService:
         d = self.g.chars.derive(self.g.chars.get(cid))
         hp = max(1, int(d["hp"] * self.g.cfg["combat"]["defeat_hp_pct"])) if outcome == "lost" else max(1, pu["hp"])
         self.g.chars.set_vitals(cid, hp, pu["chakra"])
+        used_beast = st.get("flags", {}).get("beast")
+        if b["kind"] == "raid":
+            raid = self.g.raids.settle(b, st, outcome)
+            if used_beast: self.g.beasts.on_battle(cid)
+            self.g.log.write(cid, "battle_end", battle=b["id"], outcome=outcome, raid=raid)
+            return {"events": ev, "state": st, "finished": True, "outcome": outcome, "rewards": None, "raid": raid,
+                    "battle_id": b["id"], "turn": b["turn"]}
         self.g.bosses.set_cooldown(cid, b["enemy_id"])
         rewards = None
         if outcome == "won":
             e = self.g.bosses.d(b["enemy_id"])
             r = self.g.bosses.roll_rewards(e)
             rewards = self.g.economy.grant(cid, r["ryo"], r["xp"], r["items"], source="battle:%d" % b["id"])
+            if used_beast: self.g.beasts.on_battle(cid)
         self.g.log.write(cid, "battle_end", battle=b["id"], outcome=outcome, rewards=rewards)
         return {"events": ev, "state": st, "finished": True, "outcome": outcome, "rewards": rewards,
                 "battle_id": b["id"], "turn": b["turn"]}
