@@ -4,7 +4,12 @@ supports N units / teams, so PvP, group bosses and wars reuse it.
 Phase 2/3 additions (all optional, data driven):
   skill fields : pierce (ignore fraction of defense), drain (heal fraction of damage), hp_cost (self damage, never lethal)
   effects      : silence, counter (reflect), haste, phase (extra dodge), cleanse (remove debuffs + heal)
-  state flags  : state["pvp"] -> round limit is a draw; cfg["skill_power_cap"] caps skill power (PvP balance)"""
+  state flags  : state["pvp"] -> round limit is a draw; cfg["skill_power_cap"] caps skill power (PvP balance)
+Phase 4 additions (balance layer):
+  skill field  : school ("ripple", ...) -> reduced by unit["school_resist"][school]
+  effect       : absorb (damage taken refunds chakra)
+  unit fields  : build + vs (counter-build multipliers), element/school resist may be negative (= weakness)
+  state["used"]: {unit_id: {skill_id: times}} so services can charge daily ability limits"""
 
 NEG = ("weaken", "slow", "burn", "stun", "silence")
 
@@ -13,13 +18,15 @@ class CombatError(Exception):
         super().__init__(code); self.code = code; self.params = p
 
 def make_unit(uid, name, team, stats, skills=None, *, human=False, ai=None, affinity=(), elem_bonus=None,
-              crit=0.05, dodge_bonus=0.0, resist=None, enrage=None, hp=None, chakra=None):
+              crit=0.05, dodge_bonus=0.0, resist=None, enrage=None, hp=None, chakra=None,
+              school_resist=None, build=None, vs=None):
     return {"id": uid, "name": name, "team": team, "human": human,
             "max_hp": int(stats["hp"]), "hp": int(stats["hp"] if hp is None else hp),
             "max_chakra": int(stats["chakra"]), "chakra": int(stats["chakra"] if chakra is None else chakra),
             "atk": float(stats["atk"]), "def": float(stats["def"]), "spd": float(stats["spd"]),
             "crit": crit, "dodge_bonus": dodge_bonus, "affinity": list(affinity), "elem_bonus": elem_bonus or {},
-            "resist": resist or {}, "skills": skills or {}, "cds": {}, "status": [], "guard": False,
+            "resist": resist or {}, "school_resist": school_resist or {}, "build": build, "vs": vs or {},
+            "skills": skills or {}, "cds": {}, "status": [], "guard": False,
             "evading": False, "stun_immune": 0, "ai": ai or [], "enrage": enrage, "enraged": False}
 
 def new_state(units, cfg, player_id, player_team=0):
@@ -43,7 +50,7 @@ def dodge_chance(att, tgt):
     phase = sum(s["value"] for s in tgt["status"] if s["type"] == "phase")
     return _clamp(base + tgt["dodge_bonus"] + phase, 0.0, 0.85)
 
-def _hit(state, att, tgt, raw, rng, ev, skill=None, element=None, pierce=0.0):
+def _hit(state, att, tgt, raw, rng, ev, skill=None, element=None, pierce=0.0, school=None):
     if rng.random() < dodge_chance(att, tgt):
         ev.append({"k": "dodge", "a": att["id"], "t": tgt["id"], "s": skill}); return 0
     crit = rng.random() < att["crit"]
@@ -53,20 +60,30 @@ def _hit(state, att, tgt, raw, rng, ev, skill=None, element=None, pierce=0.0):
     if tgt["guard"]: dmg *= cfg["guard_mult"]
     for s in tgt["status"]:
         if s["type"] == "shield": dmg *= 1 - s["value"]
-    if element: dmg *= 1 - tgt["resist"].get(element, 0.0)  # hook for phase-4 resistances
+    if element: dmg *= 1 - tgt["resist"].get(element, 0.0)            # negative resist = weakness
+    if school: dmg *= 1 - tgt.get("school_resist", {}).get(school, 0.0)  # resistance to special-power schools
+    vs = att.get("vs")
+    if vs: dmg *= vs.get(tgt.get("build"), 1.0)                          # counter-build bonus
     dmg = max(1, int(round(dmg)))
     tgt["hp"] = max(0, tgt["hp"] - dmg)
     ev.append({"k": "hit", "a": att["id"], "t": tgt["id"], "dmg": dmg, "crit": crit, "s": skill})
     if tgt["hp"] == 0:
         ev.append({"k": "down", "t": tgt["id"]})
-    elif att is not tgt and att["hp"] > 0:
+    else:
         for s in tgt["status"]:
-            if s["type"] == "counter":
-                back = max(1, int(dmg * s["value"]))
-                att["hp"] = max(0, att["hp"] - back)
-                ev.append({"k": "reflect", "a": tgt["id"], "t": att["id"], "dmg": back})
-                if att["hp"] == 0: ev.append({"k": "down", "t": att["id"]})
+            if s["type"] == "absorb":
+                gain = min(tgt["max_chakra"] - tgt["chakra"], int(dmg * s["value"]))
+                if gain > 0:
+                    tgt["chakra"] += gain; ev.append({"k": "absorb", "t": tgt["id"], "chakra": gain})
                 break
+        if att is not tgt and att["hp"] > 0:
+            for s in tgt["status"]:
+                if s["type"] == "counter":
+                    back = max(1, int(dmg * s["value"]))
+                    att["hp"] = max(0, att["hp"] - back)
+                    ev.append({"k": "reflect", "a": tgt["id"], "t": att["id"], "dmg": back})
+                    if att["hp"] == 0: ev.append({"k": "down", "t": att["id"]})
+                    break
     return dmg
 
 def _apply(src, tgt, e, rng, ev):
@@ -138,6 +155,7 @@ def _act(state, u, a, rng, ev):
         sid = a["skill"]; sk = u["skills"][sid]
         u["chakra"] -= sk["cost"]
         if sk["cd"] > 0: u["cds"][sid] = sk["cd"] + 1
+        used = state.setdefault("used", {}).setdefault(u["id"], {}); used[sid] = used.get(sid, 0) + 1
         hc = sk.get("hp_cost", 0) or 0
         if hc:
             loss = min(u["hp"] - 1, int(u["max_hp"] * hc))
@@ -151,7 +169,7 @@ def _act(state, u, a, rng, ev):
             if el and el in u["affinity"]: mult *= cfg["affinity_mult"]
             if el: mult *= 1 + u["elem_bonus"].get(el, 0)
             raw = (eff(u, "atk") * 0.4 + power) * mult * rng.uniform(0.9, 1.1)
-            dealt = _hit(state, u, tgt, raw, rng, ev, skill=sid, element=el, pierce=sk.get("pierce", 0.0) or 0.0)
+            dealt = _hit(state, u, tgt, raw, rng, ev, skill=sid, element=el, pierce=sk.get("pierce", 0.0) or 0.0, school=sk.get("school"))
             landed = dealt > 0
             dr = sk.get("drain", 0) or 0
             if dealt and dr and u["hp"] > 0:

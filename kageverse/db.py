@@ -100,6 +100,21 @@ CREATE TABLE band_invites(band_id INTEGER NOT NULL, char_id INTEGER NOT NULL, cr
   PRIMARY KEY(band_id,char_id));
 """
 
+# Phase 4 (endgame): heartwood fruit, ripple/rinne eyes, tenfold colossus. Additive only.
+SCHEMA_V3 = """
+-- fruit consumption is capped per character and logged (anti-abuse + audit)
+CREATE TABLE char_fruit(char_id INTEGER PRIMARY KEY REFERENCES characters(id), eaten INTEGER NOT NULL DEFAULT 0,
+  last_ts INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE fruit_log(id INTEGER PRIMARY KEY AUTOINCREMENT, char_id INTEGER NOT NULL, ts INTEGER NOT NULL);
+-- unlocked endgame eyes (ripple / rinne)
+CREATE TABLE char_endgame(char_id INTEGER PRIMARY KEY REFERENCES characters(id), ripple INTEGER NOT NULL DEFAULT 0,
+  rinne INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL);
+-- the tenfold colossus: a single world-wide host slot (separate from the regular beast path)
+CREATE TABLE char_tenfold(char_id INTEGER PRIMARY KEY REFERENCES characters(id), stage INTEGER NOT NULL DEFAULT 0,
+  mastery INTEGER NOT NULL DEFAULT 0, sealed_at INTEGER NOT NULL, slot TEXT NOT NULL DEFAULT 'tenfold');
+CREATE UNIQUE INDEX ux_tenfold_host ON char_tenfold(slot);
+"""
+
 class Database:
     def __init__(self, path=":memory:"):
         self.conn = sqlite3.connect(path, isolation_level=None, check_same_thread=False)
@@ -119,7 +134,10 @@ class Database:
         v = self.conn.execute("SELECT v FROM schema_version").fetchone()[0]
         if v < 2:
             self.conn.executescript(SCHEMA_V2)
-            self.conn.execute("UPDATE schema_version SET v=2")
+            self.conn.execute("UPDATE schema_version SET v=2"); v = 2
+        if v < 3:
+            self.conn.executescript(SCHEMA_V3)
+            self.conn.execute("UPDATE schema_version SET v=3")
 
     @contextmanager
     def tx(self):

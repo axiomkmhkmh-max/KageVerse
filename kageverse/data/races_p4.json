@@ -1,0 +1,5 @@
+[
+ {"id": "otsutsuki", "rarity": "special", "weight": 0.4, "enabled": true, "n": {"fa": "آسمان‌زاده", "en": "Skyborn"},
+  "d": {"fa": "نژادی بسیار کمیاب از ماورای آسمان: چاکرای بسیار زیاد اما رشد کندتر و دفاع کمتر. مسیر اختصاصی چشم موج، میوهٔ قلب‌چوب و غول دهگانه.", "en": "An extremely rare race from beyond the sky: huge chakra but slower growth and weaker defense. Exclusive path of the Ripple Eye, Heartwood Fruit and the Tenfold Colossus."},
+  "mult": {"hp": 1.0, "chakra": 1.3, "atk": 1.0, "def": 0.95, "spd": 1.0}, "affinity": null, "banned": [], "traits": {"xp_mult": 0.85}}
+]

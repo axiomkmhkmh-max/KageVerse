@@ -1,0 +1,75 @@
+{
+ "race": "otsutsuki",
+ "fruit": {"item": "chakra_fruit", "max": 2, "cooldown_days": 7, "per_fruit": {"hp_mult": 0.03, "chakra_mult": 0.05}},
+ "ripple": {
+  "req": {"race": "otsutsuki", "level": 70, "age": 20, "ryo": 300000, "fruit": 2, "items": {"ripple_core": 1, "chakra_essence": 20}, "missions": ["ripple_trial"]},
+  "bonus": {"crit": 0.02, "atk_mult": 0.04, "resist": {"lightning": -0.08}},
+  "abilities": ["ripple_pull", "ripple_push", "ripple_absorb", "ripple_ward", "ripple_bind", "ripple_judgment"]
+ },
+ "rinne": {
+  "req": {"race": "otsutsuki", "level": 85, "age": 25, "ryo": 1000000, "fruit": 2, "ripple": true, "tenfold": true, "items": {"eternal_core": 1, "ripple_core": 2}, "missions": ["rinne_trial"]},
+  "bonus": {"crit": 0.01, "atk_mult": 0.03, "resist": {"fire": -0.05, "water": -0.05, "wind": -0.05, "lightning": -0.05, "earth": -0.05}},
+  "abilities": ["rinne_domain", "rinne_rebirth"]
+ },
+ "tenfold": {
+  "seal": {"item": "tenfold_seal", "base": 0.4, "per_level": 0.01, "min": 0.25, "max": 0.8, "max_tries": 1},
+  "extract_item": "extraction_scroll", "extract_lock_hours": 6,
+  "train": {"ryo": 2000, "gain": 3, "daily": 3, "cooldown_min": 60},
+  "battle_gain": 2, "battle_daily_cap": 12,
+  "rules": {"slice_cap_pct": 0.04, "min_share": 0.003, "full_share": 0.03, "attempts_per_cycle": 3, "cooldown_min": 30, "respawn_hours": 72, "seal_window_min": 30},
+  "stages": [
+   {"id": "vessel", "n": {"fa": "ظرف", "en": "Vessel"}, "bonus": {"hp_mult": 0.05, "chakra_mult": 0.10, "regen_mult": -0.10, "resist": {"water": -0.06}}, "skills": []},
+   {"id": "awakening", "n": {"fa": "بیداری", "en": "Awakening"}, "req": {"mastery": 25, "ryo": 50000, "items": {"chakra_essence": 30}}, "level_offset": 0, "bonus": {"atk_mult": 0.04, "hp_mult": 0.06, "chakra_mult": 0.12, "regen_mult": -0.10, "resist": {"water": -0.06}}, "skills": ["tf_gale"]},
+   {"id": "avatar", "n": {"fa": "تجسم", "en": "Avatar"}, "req": {"mastery": 65, "ryo": 200000, "items": {"chakra_essence": 60, "eternal_core": 1}}, "level_offset": 10, "bonus": {"atk_mult": 0.06, "hp_mult": 0.08, "chakra_mult": 0.15, "regen_mult": -0.12, "resist": {"water": -0.08, "lightning": -0.05}}, "skills": ["tf_gale", "tf_avatar"]}
+  ]
+ },
+ "boss": {
+  "id": "tenfold_colossus", "n": {"fa": "غول دهگانه", "en": "Tenfold Colossus"},
+  "d": {"fa": "تنهٔ بیجوی دهم؛ همهٔ چاکرای نه ابرحیوان در یک پیکر.", "en": "The tenth beast, all nine beasts' chakra in a single body."},
+  "location": {"fa": "هستهٔ ماه", "en": "The Moon Core"}, "level_req": 75,
+  "stats": {"hp": 3000000, "chakra": 9000, "atk": 420, "def": 260, "spd": 90},
+  "skills": {
+   "colossal_crush": {"n": {"fa": "ضربهٔ غول‌پیکر", "en": "Colossal Crush"}, "power": 380, "cost": 60, "cd": 3, "element": null, "effect": {"type": "stun", "chance": 0.25, "turns": 1, "value": 0, "target": "enemy"}},
+   "tenfold_roar": {"n": {"fa": "غرش دهگانه", "en": "Tenfold Roar"}, "power": 0, "cost": 100, "cd": 6, "element": null, "effect": {"type": "weaken", "chance": 1.0, "turns": 3, "value": 0.3, "target": "enemy"}}
+  },
+  "ai": ["tenfold_roar", "colossal_crush"], "enrage": {"hp_pct": 0.2, "atk_mult": 1.3},
+  "reward": {"xp": 150000, "ryo": [80000, 120000]},
+  "drops": [
+   {"item": "chakra_essence", "chance": 1.0, "min": 3, "max": 6},
+   {"item": "prism_catalyst", "chance": 0.3, "min": 1, "max": 2},
+   {"item": "ripple_core", "chance": 0.03, "min": 1, "max": 1},
+   {"item": "chakra_fruit", "chance": 0.02, "min": 1, "max": 1},
+   {"item": "eternal_core", "chance": 0.05, "min": 1, "max": 1},
+   {"item": "skyward_cloak", "chance": 0.04, "min": 1, "max": 1}
+  ]
+ },
+ "extra_drops": {
+  "aurum_wolf": [{"item": "chakra_fruit", "chance": 0.01, "min": 1, "max": 1}, {"item": "ripple_core", "chance": 0.004, "min": 1, "max": 1}],
+  "spiral_champion": [{"item": "chakra_fruit", "chance": 0.008, "min": 1, "max": 1}],
+  "rain_prime": [{"item": "chakra_fruit", "chance": 0.01, "min": 1, "max": 1}]
+ },
+ "season_fruit_rank": 1,
+ "passives": {
+  "sovereign_war_fan": {"atk_mult": 0.04, "resist": {"fire": 0.10, "water": -0.08}},
+  "storm_blade": {"crit": 0.03, "resist": {"lightning": 0.10, "earth": -0.08}},
+  "veil_cloak": {"dodge": 0.03, "school_resist": {"eye": 0.10}, "resist": {"wind": -0.06}},
+  "dusk_cloak": {"school_resist": {"eye": 0.12}, "resist": {"lightning": -0.06}},
+  "mirror_charm": {"school_resist": {"eye": 0.08, "ripple": 0.08}},
+  "hollow_robe": {"dodge": 0.02, "resist": {"earth": 0.06}},
+  "outlaw_cloak": {"resist": {"fire": 0.06, "wind": 0.06}, "school_resist": {"ripple": 0.06}},
+  "champion_guard": {"school_resist": {"beast": 0.10}, "resist": {"lightning": -0.05}},
+  "ripple_staff": {"atk_mult": 0.05, "crit": 0.02, "resist": {"earth": -0.08}},
+  "aurum_mail": {"resist": {"fire": 0.12, "water": -0.08}, "school_resist": {"beast": 0.08}},
+  "skyward_cloak": {"school_resist": {"ripple": 0.12, "eye": 0.06}, "resist": {"lightning": -0.08}}
+ },
+ "recipes": [
+  {"id": "tenfold_seal", "n": {"fa": "طلسم دهگانه", "en": "Tenfold Seal"}, "out": {"tenfold_seal": 1}, "req": {"level": 70, "ryo": 200000, "items": {"core_gale_stallion": 1, "core_storm_roc": 1, "core_aurum_wolf": 1, "ripple_core": 1, "prism_catalyst": 2}}},
+  {"id": "ripple_staff", "n": {"fa": "عصای موج", "en": "Ripple Staff"}, "out": {"ripple_staff": 1}, "req": {"level": 70, "ryo": 120000, "items": {"ripple_core": 1, "chakra_essence": 30, "shadow_token": 5}}},
+  {"id": "aurum_mail", "n": {"fa": "زره زرین", "en": "Aurum Mail"}, "out": {"aurum_mail": 1}, "req": {"level": 66, "ryo": 90000, "items": {"core_aurum_wolf": 1, "chakra_essence": 25, "upgrade_stone_adv": 5}}}
+ ],
+ "balance": {
+  "dr": {"crit": 0.12, "dodge": 0.10, "mult": 0.30},
+  "resist_cap": 0.5,
+  "pvp": {"compress": 0.75, "counter_mult": 1.08, "counters": {"control": "burst", "burst": "tank", "tank": "sustain", "sustain": "control"}}
+ }
+}
