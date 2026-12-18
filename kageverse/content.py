@@ -22,11 +22,15 @@ class Content:
         self.items = {x["id"]: x for x in L("items.json")}
         self.enemies = {x["id"]: x for x in L("enemies.json")}
         self.missions = {x["id"]: x for x in L("missions.json")}
-        # ---- phase 2 / 3 extension files (all optional) ----------------------------------------
+        # ---- phase 2 / 3 / 4 extension files (all optional) ------------------------------------
+        self.races.update({x["id"]: x for x in O("races_p4.json", [])})       # overrides the disabled phase-1 placeholder
         self.jutsu.update({x["id"]: x for x in O("jutsu_p2.json", [])})
         self.items.update({x["id"]: x for x in O("items_p2.json", [])})
+        self.items.update({x["id"]: x for x in O("items_p4.json", [])})
         self.missions.update({x["id"]: x for x in O("missions_p2.json", [])})
+        self.missions.update({x["id"]: x for x in O("missions_p4.json", [])})
         self.abilities = O("abilities.json", {})
+        self.abilities.update(O("abilities_p4.json", {}))
         self.eyes = O("eyes.json", {"race": None, "stages": [], "patterns": {}})
         bj = O("beasts.json", {"cfg": {}, "list": []})
         self.beast_cfg = bj["cfg"]
@@ -35,8 +39,10 @@ class Content:
         self.legend_cfg = lg["cfg"]
         self.legends = {x["id"]: x for x in lg["list"]}
         self.social = O("social.json", {})
+        self.endgame = O("endgame.json", {})
         self._build_beasts()
         self.worldbosses = self._build_worldbosses()
+        self._apply_endgame()
 
     # ---- derived content ---------------------------------------------------------------------
     def _build_beasts(self):
@@ -54,8 +60,13 @@ class Content:
                 self.abilities["bs_%s_%d" % (b["id"], k)] = {
                     "n": {l: tpl["n"][l].replace("{name}", b["n"][l]) for l in self.langs},
                     "d": tpl["d"], "power": power, "cost": tpl["cost"], "cd": tpl["cd"],
-                    "element": b["element"] if power > 0 else None, "effect": eff,
+                    "element": b["element"] if power > 0 else None, "effect": eff, "school": "beast",
                     "pierce": tpl.get("pierce", 0.0), "hp_cost": tpl.get("hp_cost", 0.0), "drain": tpl.get("drain", 0.0)}
+        # special-power schools (resistance hooks): eye abilities are tagged here, ripple ones in their data
+        for s in self.eyes.get("stages", []):
+            for a in s.get("abilities", []): self.abilities[a].setdefault("school", "eye")
+        for pt in self.eyes.get("patterns", {}).values():
+            for a in pt["abilities"]: self.abilities[a].setdefault("school", "eye")
 
     def _build_worldbosses(self):
         wb = {}
@@ -82,6 +93,18 @@ class Content:
         for e in self.legends.values():
             wb[e["id"]] = {**e, "kind": "legend", "rules": {**self.legend_cfg["rules"], **e.get("rules", {})}}
         return wb
+
+    def _apply_endgame(self):
+        """Phase 4: gear passives, extra (rare) drops and the tenfold colossus world boss."""
+        eg = self.endgame
+        if not eg: return
+        for iid, p in eg.get("passives", {}).items():
+            if iid in self.items: self.items[iid]["passive"] = p
+        for bid, drops in eg.get("extra_drops", {}).items():
+            if bid in self.worldbosses: self.worldbosses[bid]["drops"] = list(self.worldbosses[bid]["drops"]) + drops
+        boss = eg.get("boss")
+        if boss:
+            self.worldbosses[boss["id"]] = {**boss, "kind": "tenfold", "rules": {**eg["tenfold"]["rules"], **boss.get("rules", {})}}
 
     def validate(self):
         """Returns a list of data problems (empty = consistent)."""
@@ -133,6 +156,7 @@ class Content:
                 if j not in self.jutsu: p.append(f"{where}: jutsu {j}")
             for m in req.get("missions", []):
                 if m not in self.missions: p.append(f"{where}: mission {m}")
+            if req.get("race") and req["race"] not in self.races: p.append(f"{where}: race {req['race']}")
         for s in self.eyes["stages"]:
             chk_loc(s["n"], "eye stage " + s["id"]); chk_loc(s["d"], "eye stage desc " + s["id"]); chk_req(s["req"], "eye " + s["id"])
             for a in s.get("abilities", []):
@@ -154,4 +178,29 @@ class Content:
                 if s not in w["skills"]: p.append(f"ai skill {s} in {w['id']}")
         for a in set(self.social.get("pvp", {}).get("tier_items", [])):
             if a not in self.items: p.append("pvp tier item " + a)
+        # ---- phase 4 ---------------------------------------------------------------------------
+        eg = self.endgame
+        if eg:
+            if eg["race"] not in self.races or not self.races[eg["race"]]["enabled"]: p.append("endgame race missing/disabled")
+            if eg["fruit"]["item"] not in self.items: p.append("fruit item")
+            for key in ("ripple", "rinne"):
+                chk_req(eg[key]["req"], "endgame " + key)
+                for a in eg[key]["abilities"]:
+                    if a not in self.abilities: p.append(f"{key} ability {a}")
+            for st in eg["tenfold"]["stages"]:
+                chk_loc(st["n"], "tenfold stage " + st["id"]); chk_req(st.get("req", {}), "tenfold " + st["id"])
+                for a in st["skills"]:
+                    if a not in self.abilities: p.append(f"tenfold ability {a}")
+            for iid in eg.get("passives", {}):
+                if iid not in self.items: p.append("passive item " + iid)
+            for r in eg.get("recipes", []):
+                chk_loc(r["n"], "recipe " + r["id"]); chk_req(r["req"], "recipe " + r["id"])
+                for it in r["out"]:
+                    if it not in self.items: p.append(f"recipe output {it}")
+            for bid in eg.get("extra_drops", {}):
+                if bid not in self.worldbosses: p.append("extra drop boss " + bid)
+            for k in ("tenfold_item",):
+                if eg["tenfold"]["seal"]["item"] not in self.items: p.append("tenfold seal item")
+            counters = eg["balance"]["pvp"]["counters"]
+            if set(counters) != set(counters.values()): p.append("counter matrix must be a cycle over the same tags")
         return p

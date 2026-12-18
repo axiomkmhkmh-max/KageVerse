@@ -1,0 +1,4 @@
+[
+ {"id": "ripple_trial", "n": {"fa": "آزمون چشم موج", "en": "Trial of the Ripple"}, "level_req": 70, "duration_min": 360, "cooldown_min": 0, "once": true, "village": null, "race": "otsutsuki", "reward": {"ryo": 30000, "xp": 40000, "items": {"chakra_essence": 5}, "jutsu": []}},
+ {"id": "rinne_trial", "n": {"fa": "آزمون موج خاکستر", "en": "Trial of the Ripple-Cinder"}, "level_req": 85, "duration_min": 720, "cooldown_min": 0, "once": true, "village": null, "race": "otsutsuki", "reward": {"ryo": 100000, "xp": 120000, "items": {"chakra_essence": 10}, "jutsu": []}}
+]

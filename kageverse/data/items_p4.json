@@ -1,0 +1,7 @@
+[
+ {"id": "chakra_fruit", "type": "rare", "rarity": "legendary", "n": {"fa": "میوهٔ قلب‌چوب", "en": "Heartwood Fruit"}, "value": 50000, "shop": null, "slot": null, "stats": {}, "min_level": 1, "effect": {}},
+ {"id": "tenfold_seal", "type": "rare", "rarity": "legendary", "n": {"fa": "طلسم دهگانه", "en": "Tenfold Seal"}, "value": 60000, "shop": null, "slot": null, "stats": {}, "min_level": 1, "effect": {}},
+ {"id": "ripple_staff", "type": "weapon", "rarity": "legendary", "n": {"fa": "عصای موج", "en": "Ripple Staff"}, "value": 40000, "shop": null, "slot": "weapon", "stats": {"atk": 84, "spd": 4}, "min_level": 70, "effect": {}},
+ {"id": "aurum_mail", "type": "armor", "rarity": "legendary", "n": {"fa": "زره زرین", "en": "Aurum Mail"}, "value": 30000, "shop": null, "slot": "armor", "stats": {"def": 54, "hp": 320}, "min_level": 66, "effect": {}},
+ {"id": "skyward_cloak", "type": "armor", "rarity": "legendary", "n": {"fa": "ردای آسمانی", "en": "Skyward Cloak"}, "value": 45000, "shop": null, "slot": "armor", "stats": {"def": 48, "hp": 360, "chakra": 200}, "min_level": 72, "effect": {}}
+]
