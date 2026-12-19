@@ -1,11 +1,17 @@
-import json
+import json, logging
 from . import GameError
+
+_log = logging.getLogger("kageverse")
 
 class LogService:
     def __init__(self, g): self.g = g
     def write(self, char_id, action, **detail):
         self.g.db.run("INSERT INTO logs(ts,char_id,action,detail) VALUES(?,?,?,?)",
                       (self.g.now(), char_id, action, json.dumps(detail, ensure_ascii=False)))
+        q = getattr(self.g, "quests", None)
+        if q is not None and action in q.EVENTS:
+            try: q.on_event(char_id, action, detail)          # quests + mission tasks must never break the action that triggered them
+            except Exception: _log.exception("quest event failed: %s", action)
 
 class PlayerService:
     def __init__(self, g): self.g = g

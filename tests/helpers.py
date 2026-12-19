@@ -8,7 +8,14 @@ class Clock:
 
 def make_game(seed=1, clock=None):
     clock = clock or Clock()
-    return Game(now=clock, rng=random.Random(seed)), clock
+    g = Game(now=clock, rng=random.Random(seed))
+    g.cfg["name_rules"]["min"] = 1            # many tests use 1-2 letter names; production keeps 3..16
+    return g, clock
+
+def finish_task(g, cid, mid):
+    """Completes the running mission's task (missions need real work, not just time)."""
+    task = g.content.missions[mid].get("task")
+    if task: g.db.run("UPDATE missions_state SET progress=? WHERE char_id=? AND mission_id=? AND status='active'", (task["n"], cid, mid))
 
 def make_char(g, uid=1, name="Tester", race=None, village=None):
     """Creates an active character; optionally force race/village by editing the rolled result (test only)."""
