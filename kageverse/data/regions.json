@@ -1,0 +1,11 @@
+[
+ {"id": "outskirts", "min_level": 1, "n": {"fa": "حومه دهکده", "en": "Village Outskirts"}, "d": {"fa": "مناطق امن اطراف دهکده؛ شروع مناسب برای نینجاهای تازه‌کار.", "en": "Safe lands around the village; a good start for rookies."}, "base": ["rogue_genin", "wild_wolf", "forest_beast"]},
+ {"id": "abandoned_pass", "min_level": 9, "n": {"fa": "گردنه متروک", "en": "Abandoned Pass"}, "d": {"fa": "راهزنان و نینجاهای فراری در این گردنه کمین کرده‌اند.", "en": "Bandits and missing-nin lurk in this pass."}, "base": ["bandit_ninja", "stone_golem"]},
+ {"id": "sand_dunes", "min_level": 15, "n": {"fa": "تپه‌های شنی", "en": "Sand Dunes"}, "d": {"fa": "بیابان‌های سوزان مرز سوناگاکوره.", "en": "The scorching desert on Suna's border."}, "base": []},
+ {"id": "thunder_ridge", "min_level": 22, "n": {"fa": "خط‌الرأس رعد", "en": "Thunder Ridge"}, "d": {"fa": "صخره‌های طوفانی؛ خانه ژونین‌های یاغی.", "en": "Stormy cliffs, home of rogue jonin."}, "base": ["rogue_jonin"]},
+ {"id": "ruin_valley", "min_level": 30, "n": {"fa": "دره خرابه‌ها", "en": "Valley of Ruins"}, "d": {"fa": "خرابه‌های باستانی و نینجاهای افسانه‌ای.", "en": "Ancient ruins and legendary shinobi."}, "base": ["ancient_guardian"]},
+ {"id": "crimson_wastes", "min_level": 40, "n": {"fa": "بیابان‌های سرخ", "en": "Crimson Wastes"}, "d": {"fa": "سرزمین سوخته؛ جنگجویان بزرگ اینجا جمع می‌شوند.", "en": "Scorched land where great warriors gather."}, "base": []},
+ {"id": "fallen_battlefield", "min_level": 55, "n": {"fa": "میدان نبرد سقوط‌کرده", "en": "Fallen Battlefield"}, "d": {"fa": "میدان جنگ‌های بزرگ نینجاها.", "en": "The field of the great shinobi wars."}, "base": []},
+ {"id": "sage_peaks", "min_level": 70, "n": {"fa": "قله‌های حکیم", "en": "Sage Peaks"}, "d": {"fa": "قله‌هایی که فقط افسانه‌ها به آن می‌رسند.", "en": "Peaks that only legends reach."}, "base": []},
+ {"id": "moon_sanctum", "min_level": 85, "n": {"fa": "پناهگاه ماه", "en": "Moon Sanctum"}, "d": {"fa": "آخرین قلمرو؛ نبرد با خدایان.", "en": "The final realm; battles against gods."}, "base": []}
+]
