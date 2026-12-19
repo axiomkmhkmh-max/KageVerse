@@ -11,8 +11,9 @@ def strings(lang):
     """Base language file + the phase 2/3 extension file (same placeholders in every language)."""
     if lang not in _CACHE:
         d = json.loads((_DIR / f"{lang}.json").read_text(encoding="utf-8"))
-        extra = _DIR / f"{lang}_p23.json"
-        if extra.exists(): d.update(json.loads(extra.read_text(encoding="utf-8")))
+        for suffix in ("p23", "p5"):
+            extra = _DIR / f"{lang}_{suffix}.json"
+            if extra.exists(): d.update(json.loads(extra.read_text(encoding="utf-8")))
         _CACHE[lang] = d
     return _CACHE[lang]
 
