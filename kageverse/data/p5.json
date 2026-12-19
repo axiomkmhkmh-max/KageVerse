@@ -1,0 +1,7 @@
+{
+ "stat_points_per_level": 3,
+ "stats": {
+  "per_point": {"hp": 12, "chakra": 6, "atk": 2, "def": 1.5, "spd": 1},
+  "reset_ryo_per_level": 100
+ }
+}
